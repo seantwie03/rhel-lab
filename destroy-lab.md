@@ -25,21 +25,20 @@ file. `virsh undefine --remove-all-storage` would only delete the newest
 overlay, and `create_vms.yml` would then collide with the base images left
 behind. Delete every file explicitly instead.
 
-Some overlays and all the memory files live in the `isos` pool beside the DVD
-image. The patterns below keep `rhel-10.0-x86_64-dvd.iso` itself.
+Reverting a snapshot also gives the DVD image small overlays, in the `isos` pool. Snapshots of running VMs also save memory files, which virt-manager puts in the directory of the VM's first disk: beside the OS disk, in the `default` pool, for VMs that `create_vms.yml` created with the DVD attached last, and beside the DVD image, in the `isos` pool, for VMs created before that. The patterns below cover all of these and keep `rhel-10.0-x86_64-dvd.iso` itself.
 
 List the files first:
 
 ```sh
 cd /var/lib/libvirt/images
-ls -d {workstation,servera,serverb,serverc}{,-1,-2,-3}.* \
+ls -d {workstation,servera,serverb,serverc}{,-1,-2,-3,-mem}.* \
       isos/*-mem.* isos/rhel-10.0-x86_64-dvd.[0-9]* 2>/dev/null
 ```
 
 Check that `rhel-10.0-x86_64-dvd.iso` is not in the list, then delete them:
 
 ```sh
-sudo rm -f {workstation,servera,serverb,serverc}{,-1,-2,-3}.* \
+sudo rm -f {workstation,servera,serverb,serverc}{,-1,-2,-3,-mem}.* \
            isos/*-mem.* isos/rhel-10.0-x86_64-dvd.[0-9]*
 cd -
 sudo virsh pool-refresh default

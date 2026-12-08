@@ -74,6 +74,12 @@
             setype: virt_content_t
           loop: "{{ headless_servers }}"
 
+    # The DVD, the VMs' package repository, is attached after the hard disks.
+    # An external snapshot of a running VM saves the VM's memory to a file,
+    # which virt-manager puts in the directory of the VM's first disk unless
+    # told otherwise. With the hard disks first, that file lands beside the OS
+    # disk in /var/lib/libvirt/images instead of beside the ISO in isos/. The
+    # VMs still see their disks as /dev/sda to /dev/sdd and the DVD as /dev/sr*.
     - name: Create graphical workstations
       block:
         - name: Create the graphical workstation virtual machines
@@ -86,8 +92,8 @@
               --vcpus=2
               --ram=6000
               --network network=lab-example-com,address.type=pci,address.bus=0,address.slot=8
-              --disk {{ iso_path }},device=cdrom,readonly=on
               --disk pool=default,size=20,format=qcow2,bus=sata,boot_order=1
+              --disk {{ iso_path }},device=cdrom,readonly=on
               --location {{ iso_path }}
               --initrd-inject=/var/lib/libvirt/kickstarts/ks-{{ item.hostname }}.cfg
               --extra-args="inst.ks=file:ks-{{ item.hostname }}.cfg"
@@ -107,11 +113,11 @@
               --vcpus=1
               --ram=2048
               --network network=lab-example-com,address.type=pci,address.bus=0,address.slot=8
-              --disk {{ iso_path }},device=cdrom,readonly=on
               --disk pool=default,size=10,format=qcow2,bus=sata,boot_order=1
               --disk pool=default,size=5,format=qcow2,bus=sata,boot_order=2
               --disk pool=default,size=5,format=qcow2,bus=sata,boot_order=3
               --disk pool=default,size=5,format=qcow2,bus=sata,boot_order=4
+              --disk {{ iso_path }},device=cdrom,readonly=on
               --location {{ iso_path }}
               --initrd-inject=/var/lib/libvirt/kickstarts/ks-{{ item.hostname }}.cfg
               --extra-args="inst.ks=file:ks-{{ item.hostname }}.cfg"
