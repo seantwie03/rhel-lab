@@ -3,6 +3,8 @@ Virtualization
 
 Install Virtualization Tools included in '@virtualization' group and add users to libvirt group.
 
+On image-based hosts, such as bootc and rpm-ostree systems, the role installs nothing, because packages come from the image. It checks instead that the image provides `libvirt-daemon-kvm`, `libvirt-daemon-config-network`, `virt-install`, `python3-libvirt`, and `python3-lxml`, and fails listing any that are missing.
+
 Requirements
 ------------
 

@@ -1,8 +1,29 @@
 ---
+# Image-based hosts, such as bootc and rpm-ostree systems, cannot install
+# packages: their image provides them. Ansible reports their package manager
+# as atomic_container.
 - name: Ensure @virtualization group is installed
   ansible.builtin.package:
     name: "@virtualization"
     state: present
+  when: ansible_facts['pkg_mgr'] != 'atomic_container'
+
+- name: Ensure the image provides the virtualization packages
+  when: ansible_facts['pkg_mgr'] == 'atomic_container'
+  block:
+    - name: Ensure installed packages are known
+      ansible.builtin.package_facts:
+        manager: rpm
+
+    - name: Ensure no virtualization package is missing from the image
+      ansible.builtin.assert:
+        that: missing | length == 0
+        fail_msg: "The image lacks these packages: {{ missing | join(', ') }}"
+        quiet: true
+      vars:
+        missing: >-
+          {{ ['libvirt-daemon-kvm', 'libvirt-daemon-config-network', 'virt-install', 'python3-libvirt', 'python3-lxml']
+            | reject('in', ansible_facts['packages']) | list }}
 
 - name: Ensure libvirt_users are in the libvirt group
   ansible.builtin.user:
@@ -16,4 +37,4 @@
       - python3-libvirt
       - python3-lxml
     state: present
-
+  when: ansible_facts['pkg_mgr'] != 'atomic_container'
