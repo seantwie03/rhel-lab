@@ -1,0 +1,71 @@
+[project]
+name = "kslauncher"
+version = "0.1.0"
+description = "Create, snapshot, revert, and tear down KVM/libvirt VMs from Kickstart files."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "jinja2>=3.1.6",
+]
+
+[project.scripts]
+kslauncher = "kslauncher.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pykickstart>=3.78",
+    "pytest>=9.0.0",
+    "pytest-cov>=7.0.0",
+    "ruff>=0.15.0",
+    "ty>=1.0.0",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+# Defaults plus import sorting (I), modern syntax (UP), likely bugs (B),
+# simplifications (SIM), and required annotations (ANN), which also bans
+# explicit Any (ANN401). ty checks the annotations themselves.
+extend-select = ["I", "UP", "B", "SIM", "ANN"]
+
+[tool.ty.src]
+include = ["src", "tests"]
+
+[tool.ty.environment]
+# Tests import shared helpers as tests.fakes / tests.conftest.
+extra-paths = ["."]
+
+[tool.ty.terminal]
+error-on-warning = true
+
+[tool.ty.rules]
+blanket-ignore-comment = "error"
+missing-override-decorator = "error"
+missing-type-argument = "error"
+non-exhaustive-match = "error"
+possibly-missing-attribute = "error"
+possibly-missing-import = "error"
+possibly-unresolved-reference = "error"
+unused-ignore-comment = "error"
+unused-type-ignore-comment = "error"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = [
+    "--strict-markers",
+    "--strict-config",
+    "--cov=kslauncher",
+    "--cov-report=term-missing",
+]
+xfail_strict = true
+
+[tool.coverage.run]
+data_file = ".pytest_cache/.coverage"
+
+[tool.coverage.report]
+fail_under = 85

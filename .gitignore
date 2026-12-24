@@ -1,29 +1,31 @@
-.logs/*
-*.retry
-*.vault
-**/collections/*
-!**/collections/requirements.yml
+# Local personal VM configs and kickstarts
+vms/
 
-# Installer logs
-pip-log.txt
-pip-delete-this-directory.txt
+# Python environments, caches, and build artifacts
+.venv/
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# VM images and disks
+*.iso
+*.ISO
+*.img
+*.qcow
+*.qcow2
 
 # Ansible
 .ansible/
+*.retry
+*.vault
 
 # IDEs
 .vscode/
 .idea/
-
-# VMs
-.vagrant/
-build/
-*.tar*
-*.iso
-*.ISO
-*.img
-*.vdi
-*.vmdk
-*.vhd
-*.hdd
-*.qcow

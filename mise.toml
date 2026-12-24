@@ -1,0 +1,30 @@
+[tools]
+editorconfig-checker = "4.1.0"
+
+[tasks.fmt]
+description = "Format code with ruff"
+run = "uv run ruff format"
+
+[tasks.fmt-check]
+description = "Check formatting with ruff"
+run = "uv run ruff format --check"
+
+[tasks.lint]
+description = "Lint code with ruff"
+run = "uv run ruff check"
+
+[tasks.typecheck]
+description = "Type-check with ty"
+run = "uv run ty check"
+
+[tasks.test]
+description = "Run pytest with coverage"
+run = "uv run pytest"
+
+[tasks.ec]
+description = "Check EditorConfig rules across the repository"
+run = "editorconfig-checker"
+
+[tasks.check]
+description = "Run all validation checks"
+depends = ["fmt-check", "lint", "typecheck", "test", "ec"]
